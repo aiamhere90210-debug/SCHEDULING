@@ -1,0 +1,1834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CYBER-SHIFT // Multi-Week Archive + Divisions</title>
+<style>
+  :root {
+    --bg: #070a12;
+    --panel: #0d1322;
+    --grid-half: rgba(0, 240, 255, 0.06);
+    --grid-hour: rgba(0, 240, 255, 0.22);
+    --grid-day: rgba(255, 42, 133, 0.55);
+    --gap-bg: rgba(255, 59, 92, 0.14);
+    --text: #e2f1ff;
+    --muted: #6c82a3;
+    --cyan: #00f0ff;
+    --pink: #ff2a85;
+    --amber: #ffb000;
+    --violet: #a855f7;
+    --danger: #ff3b5c;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 35%),
+      radial-gradient(circle at 85% 90%, rgba(255, 42, 133, 0.08), transparent 35%),
+      var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    padding: 16px;
+  }
+
+  .app {
+    max-width: 1500px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .top-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--panel);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.1);
+    border-radius: 8px;
+  }
+
+  .brand h1 {
+    font-size: 1.2rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+  }
+
+  .brand p {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    margin-top: 2px;
+  }
+
+  .global-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .week-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 16px;
+    background: rgba(13, 19, 34, 0.92);
+    border: 1px solid rgba(0, 240, 255, 0.22);
+    border-radius: 8px;
+  }
+
+  .week-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .week-label {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--cyan);
+    letter-spacing: 0.06em;
+    padding: 0 6px;
+  }
+
+  .saved-badge {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .field label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  input, select, button {
+    background: #080c17;
+    color: var(--text);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 5px;
+    padding: 7px 10px;
+    font-size: 0.84rem;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--cyan);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.35);
+  }
+
+  button {
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: transform 0.1s ease, box-shadow 0.15s ease;
+  }
+
+  .btn-div {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(168, 85, 247, 0.14));
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .btn-div:hover {
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: rgba(0, 240, 255, 0.08);
+    border-color: rgba(0, 240, 255, 0.35);
+    color: var(--text);
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  .btn-copy {
+    background: rgba(168, 85, 247, 0.16);
+    border-color: rgba(168, 85, 247, 0.55);
+    color: #e9d5ff;
+    padding: 6px 10px;
+    font-size: 0.74rem;
+  }
+
+  .division-block {
+    --slot-w: 16px;
+    --lane-w: 165px;
+    --lane-h: 64px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    background: rgba(10, 16, 30, 0.72);
+    border: 1px solid rgba(0, 240, 255, 0.24);
+    border-radius: 10px;
+    box-shadow: 0 0 24px rgba(0, 0, 0, 0.45);
+  }
+
+  .div-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid rgba(255, 42, 133, 0.32);
+    border-radius: 7px;
+  }
+
+  .div-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .div-title {
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--pink);
+  }
+
+  .btn-rem-div {
+    padding: 4px 8px;
+    font-size: 0.68rem;
+    background: rgba(255, 59, 92, 0.12);
+    border-color: rgba(255, 59, 92, 0.45);
+    color: #ff8fa3;
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .stat-box {
+    background: rgba(0, 240, 255, 0.05);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    padding: 5px 11px;
+    border-radius: 6px;
+    text-align: right;
+  }
+
+  .stat-box.alert {
+    background: rgba(255, 59, 92, 0.1);
+    border-color: rgba(255, 59, 92, 0.45);
+  }
+
+  .stat-box.ok {
+    background: rgba(16, 185, 129, 0.1);
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+
+  .stat-label {
+    font-size: 0.62rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .stat-value {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-box.alert .stat-value { color: #ff758f; }
+  .stat-box.ok .stat-value { color: #34d399; }
+
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    border-radius: 7px;
+  }
+
+  .btn-add {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(0, 240, 255, 0.05));
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  .btn-add:hover {
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    transform: translateY(-1px);
+  }
+
+  .btn-lane {
+    background: rgba(168, 85, 247, 0.14);
+    border-color: rgba(168, 85, 247, 0.55);
+    color: #e9d5ff;
+  }
+
+  .view-group {
+    display: inline-flex;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+  }
+
+  .view-btn {
+    border: none;
+    border-right: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 0;
+    background: #080c17;
+    color: var(--muted);
+    padding: 7px 10px;
+    font-size: 0.72rem;
+  }
+
+  .view-btn:last-child { border-right: none; }
+  .view-btn.active { background: rgba(0, 240, 255, 0.2); color: var(--cyan); }
+
+  .btn-gap {
+    background: rgba(255, 59, 92, 0.15);
+    border-color: rgba(255, 59, 92, 0.55);
+    color: #ff9eb0;
+  }
+
+  .btn-gap.off {
+    background: rgba(108, 130, 163, 0.12);
+    border-color: rgba(108, 130, 163, 0.4);
+    color: var(--muted);
+  }
+
+  .btn-clear {
+    background: rgba(255, 59, 92, 0.12);
+    border-color: rgba(255, 59, 92, 0.5);
+    color: #ff8fa3;
+    margin-left: auto;
+  }
+
+  .board-wrap {
+    overflow: auto;
+    max-height: 62vh;
+    background: var(--panel);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 8px;
+  }
+
+  .timeline-canvas {
+    width: calc(var(--lane-w) + 336 * var(--slot-w));
+    min-width: calc(var(--lane-w) + 336 * var(--slot-w));
+  }
+
+  .axis-header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: #0a1020;
+    border-bottom: 1px solid var(--grid-hour);
+  }
+
+  .day-row {
+    display: flex;
+    height: 30px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+  }
+
+  .corner-cell {
+    width: var(--lane-w);
+    flex: none;
+    position: sticky;
+    left: 0;
+    z-index: 30;
+    background: #080d1a;
+    border-right: 1px solid var(--grid-hour);
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .day-banner {
+    width: calc(48 * var(--slot-w));
+    flex: none;
+    display: flex;
+    align-items: center;
+    padding-left: 6px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    border-left: 2px solid var(--grid-day);
+    background: rgba(0, 240, 255, 0.03);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .day-banner:first-of-type { border-left: none; }
+
+  .time-row {
+    display: flex;
+    height: 24px;
+  }
+
+  .time-corner {
+    width: var(--lane-w);
+    flex: none;
+    position: sticky;
+    left: 0;
+    z-index: 30;
+    background: #080d1a;
+    border-right: 1px solid var(--grid-hour);
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.56rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .time-tick {
+    width: var(--slot-w);
+    flex: none;
+    font-size: 0.55rem;
+    color: var(--muted);
+    border-left: 1px solid var(--grid-half);
+    padding-left: 1px;
+    display: flex;
+    align-items: center;
+    font-variant-numeric: tabular-nums;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .time-tick.hour {
+    border-left-color: var(--grid-hour);
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .time-tick.day-start {
+    border-left: 2px solid var(--grid-day);
+    color: var(--pink);
+  }
+
+  .time-tick.gap-tick {
+    background: var(--gap-bg);
+    color: #ff9eb0;
+  }
+
+  .gap-strip-row {
+    display: flex;
+    height: 18px;
+    border-bottom: 1px solid rgba(255, 59, 92, 0.25);
+    background: rgba(9, 14, 28, 0.95);
+  }
+
+  .gap-corner {
+    width: var(--lane-w);
+    flex: none;
+    position: sticky;
+    left: 0;
+    z-index: 22;
+    background: #080d1a;
+    border-right: 1px solid var(--grid-hour);
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ff8fa3;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .gap-track {
+    position: relative;
+    width: calc(336 * var(--slot-w));
+    flex: none;
+  }
+
+  .gap-band {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    border-radius: 3px;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 59, 92, 0.25),
+      rgba(255, 59, 92, 0.25) 5px,
+      rgba(255, 59, 92, 0.08) 5px,
+      rgba(255, 59, 92, 0.08) 10px
+    );
+    border: 1px solid rgba(255, 59, 92, 0.55);
+    display: flex;
+    align-items: center;
+    padding: 0 4px;
+    font-size: 0.55rem;
+    font-weight: 700;
+    color: #ffb3c1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lane-row {
+    display: flex;
+    height: var(--lane-h);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+  }
+
+  .lane-label {
+    width: var(--lane-w);
+    flex: none;
+    position: sticky;
+    left: 0;
+    z-index: 15;
+    background: #090e1c;
+    border-right: 1px solid var(--grid-hour);
+    padding: 6px 8px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  .lane-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .lane-name {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--cyan);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lane-remove {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-size: 0.8rem;
+    padding: 0 2px;
+    line-height: 1;
+    text-transform: none;
+  }
+
+  .lane-remove:hover { color: var(--danger); }
+
+  .lane-sub {
+    font-size: 0.62rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .lane-track {
+    position: relative;
+    width: calc(336 * var(--slot-w));
+    flex: none;
+    background-image:
+      repeating-linear-gradient(to right, var(--grid-half) 0, var(--grid-half) 1px, transparent 1px, transparent var(--slot-w)),
+      repeating-linear-gradient(to right, var(--grid-hour) 0, var(--grid-hour) 1px, transparent 1px, transparent calc(var(--slot-w) * 2)),
+      repeating-linear-gradient(to right, var(--grid-day) 0, var(--grid-day) 2px, transparent 2px, transparent calc(var(--slot-w) * 48));
+  }
+
+  .lane-gap-overlay {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 59, 92, 0.14),
+      rgba(255, 59, 92, 0.14) 6px,
+      rgba(255, 59, 92, 0.03) 6px,
+      rgba(255, 59, 92, 0.03) 12px
+    );
+    border-left: 1px dashed rgba(255, 59, 92, 0.45);
+    border-right: 1px dashed rgba(255, 59, 92, 0.45);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .shift-bar {
+    position: absolute;
+    top: 8px;
+    height: calc(var(--lane-h) - 16px);
+    border-radius: 4px;
+    padding: 4px 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    cursor: pointer;
+    border-left: 3px solid var(--accent, var(--cyan));
+    background: var(--tint, rgba(0, 240, 255, 0.18));
+    box-shadow: 0 0 10px var(--glow, rgba(0, 240, 255, 0.25));
+    z-index: 6;
+    overflow: hidden;
+  }
+
+  .shift-bar:hover {
+    filter: brightness(1.22);
+    z-index: 12;
+  }
+
+  .shift-bar.type-standard { --accent: var(--cyan); --tint: rgba(0, 240, 255, 0.24); --glow: rgba(0, 240, 255, 0.25); }
+  .shift-bar.type-overnight { --accent: var(--pink); --tint: rgba(255, 42, 133, 0.28); --glow: rgba(255, 42, 133, 0.28); }
+  .shift-bar.type-coverage { --accent: var(--amber); --tint: rgba(255, 176, 0, 0.26); --glow: rgba(255, 176, 0, 0.25); }
+  .shift-bar.type-oncall { --accent: var(--violet); --tint: rgba(168, 85, 247, 0.28); --glow: rgba(168, 85, 247, 0.28); }
+
+  .shift-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .shift-title {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shift-meta {
+    font-size: 0.62rem;
+    color: rgba(255, 255, 255, 0.88);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .shift-del {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 3px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #ff8fa3;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+  }
+
+  .shift-del:hover {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .division-block.fit-mode {
+    --lane-w: 118px;
+    --lane-h: 64px;
+  }
+
+  .division-block.fit-mode .board-wrap { overflow-x: hidden; }
+  .division-block.fit-mode .day-banner { padding-left: 3px; font-size: 0.64rem; letter-spacing: 0.02em; }
+  .division-block.fit-mode .time-tick { font-size: 0.48rem; padding-left: 0; justify-content: center; }
+
+  .division-block.fit-mode .shift-bar {
+    top: 6px;
+    height: calc(var(--lane-h) - 12px);
+    padding: 3px 4px;
+    border-left-width: 3px;
+    background-color: #0b1326;
+  }
+
+  .division-block.fit-mode .shift-title { font-size: 0.58rem; line-height: 1.1; }
+  .division-block.fit-mode .shift-meta { font-size: 0.52rem; line-height: 1.1; color: #e6f4ff; }
+  .division-block.fit-mode .shift-del { display: none; }
+
+  .matrix-panel {
+    display: none;
+    background: var(--panel);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    border-radius: 8px;
+    padding: 12px 14px;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .division-block.list-mode .matrix-panel { display: flex; }
+  .division-block.list-mode .board-wrap { display: none; }
+
+  .matrix-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.74rem;
+    color: var(--muted);
+  }
+
+  .matrix-error { color: #ff758f; font-weight: 600; }
+
+  .matrix-wrap {
+    overflow: auto;
+    max-height: 60vh;
+    border: 1px solid rgba(0, 240, 255, 0.18);
+    border-radius: 6px;
+  }
+
+  table.matrix-grid {
+    width: 100%;
+    min-width: 1100px;
+    border-collapse: collapse;
+    font-size: 0.76rem;
+  }
+
+  table.matrix-grid th {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    background: #080d1a;
+    color: var(--cyan);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 8px;
+    border-bottom: 1px solid var(--grid-hour);
+    border-left: 1px solid rgba(0, 240, 255, 0.08);
+    text-align: left;
+  }
+
+  table.matrix-grid th.lane-col-head {
+    position: sticky;
+    left: 0;
+    z-index: 15;
+    width: 165px;
+    border-left: none;
+    border-right: 1px solid var(--grid-hour);
+    color: var(--muted);
+  }
+
+  table.matrix-grid td.lane-col-cell {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    background: #090e1c;
+    border-right: 1px solid var(--grid-hour);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+    padding: 8px;
+    vertical-align: top;
+  }
+
+  table.matrix-grid td.day-cell {
+    vertical-align: top;
+    padding: 6px;
+    border-left: 1px solid rgba(0, 240, 255, 0.08);
+    border-bottom: 1px solid rgba(0, 240, 255, 0.14);
+    min-width: 134px;
+    background: rgba(8, 12, 23, 0.45);
+  }
+
+  .cell-shift-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+
+  .cell-shift-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 0.68rem;
+    background: rgba(0, 240, 255, 0.1);
+    border-left: 3px solid var(--cyan);
+  }
+
+  .cell-shift-chip.type-overnight { background: rgba(255, 42, 133, 0.14); border-left-color: var(--pink); }
+  .cell-shift-chip.type-coverage { background: rgba(255, 176, 0, 0.13); border-left-color: var(--amber); }
+  .cell-shift-chip.type-oncall { background: rgba(168, 85, 247, 0.14); border-left-color: var(--violet); }
+
+  .chip-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .chip-time { font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; }
+  .chip-sub { color: var(--muted); font-size: 0.62rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .chip-x {
+    background: none;
+    border: none;
+    color: #ff8fa3;
+    font-size: 0.78rem;
+    padding: 0 2px;
+    line-height: 1;
+  }
+
+  .chip-x:hover { color: #fff; background: var(--danger); border-radius: 3px; }
+
+  .cell-entry-form { display: flex; flex-direction: column; gap: 4px; }
+  .time-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+
+  .cell-input {
+    width: 100%;
+    padding: 4px 6px;
+    font-size: 0.7rem;
+    border-radius: 4px;
+    background: #060912;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cell-add-btn {
+    padding: 4px 6px;
+    font-size: 0.65rem;
+    background: rgba(0, 240, 255, 0.14);
+    border-color: rgba(0, 240, 255, 0.45);
+    color: var(--cyan);
+  }
+</style>
+</head>
+<body>
+  <div class="app" id="appRoot">
+    <div class="top-bar">
+      <div class="brand">
+        <h1>CYBER-SHIFT // MULTI-WEEK ARCHIVE</h1>
+        <p>Every week (Sat → Fri) is saved independently in local storage so you can look back anytime</p>
+      </div>
+      <div class="global-actions">
+        <div class="field">
+          <label for="newDivisionName">New Division Name</label>
+          <input id="newDivisionName" type="text" placeholder="e.g. Security or Front Desk" maxlength="24" />
+        </div>
+        <button type="button" class="btn-div" id="addDivisionBtn">+ Add Division</button>
+        <button type="button" class="btn-secondary" id="exportJsonBtn">Export JSON</button>
+        <button type="button" class="btn-secondary" id="importJsonBtn">Import JSON</button>
+        <input id="importJsonInput" type="file" accept="application/json,.json" style="display:none;" />
+      </div>
+    </div>
+
+    <div class="week-bar">
+      <div class="week-nav">
+        <button type="button" class="btn-secondary" id="prevWeekBtn">← Prev Week</button>
+        <span class="week-label" id="weekRangeLabel"></span>
+        <button type="button" class="btn-secondary" id="nextWeekBtn">Next Week →</button>
+        <div class="field" style="flex-direction:row;align-items:center;gap:6px;margin-left:4px;">
+          <label for="weekPicker" style="margin:0;">Jump to Date:</label>
+          <input id="weekPicker" type="date" />
+        </div>
+      </div>
+      <div class="week-nav">
+        <span class="saved-badge" id="savedWeeksCount"></span>
+        <button type="button" class="btn-copy" id="copyPrevWeekBtn">Copy Previous Week</button>
+      </div>
+    </div>
+
+    <div id="divisionsContainer" style="display:flex;flex-direction:column;gap:18px;"></div>
+  </div>
+
+<script>
+  const DAYS = ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+  const STORAGE_KEY = "cyber_shift_week_archive_v1";
+  const LEGACY_KEY = "cyber_shift_fit_labels_v1";
+  const DETAIL_SLOT_WIDTH = 16;
+  const SLOTS_PER_DAY = 48;
+  const TOTAL_SLOTS = 336;
+
+  const TIMES = [];
+  for (let h = 0; h < 24; h++) {
+    for (let m = 0; m < 60; m += 30) {
+      TIMES.push(`${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`);
+    }
+  }
+
+  function toIsoDate(dateObj) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+    const d = String(dateObj.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseIsoDate(isoStr) {
+    const [y, m, d] = isoStr.split("-").map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function getSaturdayOfWeek(dateObj) {
+    const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    const day = d.getDay(); // 0=Sun..6=Sat
+    const diffToSat = (day + 1) % 7;
+    d.setDate(d.getDate() - diffToSat);
+    return d;
+  }
+
+  function addDaysIso(isoStr, deltaDays) {
+    const d = parseIsoDate(isoStr);
+    d.setDate(d.getDate() + deltaDays);
+    return toIsoDate(d);
+  }
+
+  function formatWeekRange(satIso) {
+    const start = parseIsoDate(satIso);
+    const end = parseIsoDate(addDaysIso(satIso, 6));
+    const opts = { month: "short", day: "numeric", year: "numeric" };
+    return `Week: ${start.toLocaleDateString(undefined, opts)} (Sat) → ${end.toLocaleDateString(undefined, opts)} (Fri)`;
+  }
+
+  function makeDefaultDivision(id, name, seedOvernight = true) {
+    return {
+      id,
+      name,
+      viewMode: "detail",
+      showGaps: true,
+      lanes: [
+        { id: `${id}-lane-1`, name: "Lane 1 // Primary" },
+        { id: `${id}-lane-2`, name: "Lane 2 // Night & Flex" },
+        { id: `${id}-lane-3`, name: "Lane 3 // Coverage" }
+      ],
+      shifts: seedOvernight
+        ? [
+            { id: crypto.randomUUID(), laneId: `${id}-lane-1`, day: 2, start: 16, end: 32, label: "Core Day", personnel: "J. Chen", type: "standard" },
+            { id: crypto.randomUUID(), laneId: `${id}-lane-1`, day: 5, start: 18, end: 34, label: "Core Day", personnel: "J. Chen", type: "standard" },
+            { id: crypto.randomUUID(), laneId: `${id}-lane-2`, day: 0, start: 44, end: 12, label: "Sat Night Ops", personnel: "M. Patel", type: "overnight" },
+            { id: crypto.randomUUID(), laneId: `${id}-lane-3`, day: 4, start: 30, end: 38, label: "Peak Cover", personnel: "S. Kim", type: "coverage" }
+          ]
+        : []
+    };
+  }
+
+  const currentSatIso = toIsoDate(getSaturdayOfWeek(new Date()));
+
+  function loadArchive() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.weeks === "object" && parsed.weeks !== null) {
+          const activeWeek = parsed.currentWeekStart || currentSatIso;
+          if (!parsed.weeks[activeWeek]) {
+            parsed.weeks[activeWeek] = [makeDefaultDivision("div-1", "Division 1 // Operations", true)];
+          }
+          return {
+            currentWeekStart: activeWeek,
+            weeks: parsed.weeks
+          };
+        }
+      }
+      const legacyRaw = localStorage.getItem(LEGACY_KEY);
+      if (legacyRaw) {
+        const legacyDivs = JSON.parse(legacyRaw);
+        if (Array.isArray(legacyDivs) && legacyDivs.length) {
+          return {
+            currentWeekStart: currentSatIso,
+            weeks: { [currentSatIso]: legacyDivs }
+          };
+        }
+      }
+    } catch (_) {}
+
+    return {
+      currentWeekStart: currentSatIso,
+      weeks: {
+        [currentSatIso]: [makeDefaultDivision("div-1", "Division 1 // Operations", true)]
+      }
+    };
+  }
+
+  let archive = loadArchive();
+
+  function getCurrentDivisions() {
+    if (!archive.weeks[archive.currentWeekStart]) {
+      archive.weeks[archive.currentWeekStart] = [makeDefaultDivision("div-1", "Division 1 // Operations", false)];
+    }
+    return archive.weeks[archive.currentWeekStart];
+  }
+
+  function saveArchive() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(archive));
+    updateWeekHeader();
+  }
+
+  function updateWeekHeader() {
+    document.getElementById("weekRangeLabel").textContent = formatWeekRange(archive.currentWeekStart);
+    document.getElementById("weekPicker").value = archive.currentWeekStart;
+    const weekCount = Object.keys(archive.weeks).length;
+    document.getElementById("savedWeeksCount").textContent = `${weekCount} saved week(s) in archive`;
+  }
+
+  function slotToTimeStr(slotInDay) {
+    if (slotInDay === 48) return "24:00";
+    return TIMES[slotInDay] || "00:00";
+  }
+
+  function parseTimeToSlot(raw, allow24) {
+    if (!raw) return null;
+    const clean = raw.trim().replace(/^(\d)$/, "0$1:00").replace(/^(\d{1,2})$/, "$1:00");
+    const match = clean.match(/^(\d{1,2}):(\d{2})$/);
+    if (!match) return null;
+    const h = Number(match[1]);
+    const m = Number(match[2]);
+    if (m !== 0 && m !== 30) return null;
+    if (allow24 && h === 24 && m === 0) return 48;
+    if (h < 0 || h > 23) return null;
+    return h * 2 + (m === 30 ? 1 : 0);
+  }
+
+  function formatGlobalSlot(globalSlot) {
+    const clamped = Math.max(0, Math.min(TOTAL_SLOTS, globalSlot));
+    if (clamped === TOTAL_SLOTS) return "Fri 24:00";
+    const d = Math.floor(clamped / SLOTS_PER_DAY) % 7;
+    const s = clamped % SLOTS_PER_DAY;
+    return `${DAYS[d].slice(0, 3)} ${slotToTimeStr(s)}`;
+  }
+
+  function getShiftDetails(shift) {
+    const startGlobal = shift.day * SLOTS_PER_DAY + shift.start;
+    let endGlobal = shift.day * SLOTS_PER_DAY + shift.end;
+    if (shift.end <= shift.start) {
+      endGlobal += SLOTS_PER_DAY;
+    }
+    const duration = Math.max(endGlobal - startGlobal, 1);
+
+    const startDayIdx = Math.floor(startGlobal / SLOTS_PER_DAY) % 7;
+    const startDaySlot = startGlobal % SLOTS_PER_DAY;
+    const endDayIdx = Math.floor((endGlobal - 1) / SLOTS_PER_DAY) % 7;
+    const endDaySlot = ((endGlobal - 1) % SLOTS_PER_DAY) + 1;
+    const hoursStr = `${(duration * 0.5).toFixed(1)}h`;
+    const startStr = slotToTimeStr(startDaySlot);
+    const endStr = slotToTimeStr(endDaySlot);
+    const rangeText = `${DAYS[startDayIdx].slice(0, 3)} ${startStr} → ${DAYS[endDayIdx].slice(0, 3)} ${endStr} (${hoursStr})`;
+    const compactTime = `${startStr}–${endStr}`;
+
+    const segments = endGlobal > TOTAL_SLOTS
+      ? [
+          { start: startGlobal, end: TOTAL_SLOTS },
+          { start: 0, end: endGlobal - TOTAL_SLOTS }
+        ]
+      : [{ start: startGlobal, end: endGlobal }];
+
+    return { startGlobal, endGlobal, duration, hoursStr, rangeText, compactTime, segments };
+  }
+
+  function computeDivisionGaps(activeShifts) {
+    const covered = new Uint8Array(TOTAL_SLOTS);
+    activeShifts.forEach((s) => {
+      const { segments } = getShiftDetails(s);
+      segments.forEach(({ start, end }) => {
+        for (let i = start; i < end && i < TOTAL_SLOTS; i++) {
+          covered[i] = 1;
+        }
+      });
+    });
+
+    const gaps = [];
+    let i = 0;
+    while (i < TOTAL_SLOTS) {
+      if (covered[i] === 0) {
+        const start = i;
+        while (i < TOTAL_SLOTS && covered[i] === 0) i++;
+        gaps.push({ start, end: i, slots: i - start });
+      } else {
+        i++;
+      }
+    }
+
+    const totalGapSlots = gaps.reduce((acc, g) => acc + g.slots, 0);
+    return { covered, gaps, totalGapSlots };
+  }
+
+  function buildDivisionElement(divData) {
+    const divisions = getCurrentDivisions();
+    const block = document.createElement("section");
+    block.className = "division-block";
+    block.dataset.divId = divData.id;
+
+    const header = document.createElement("div");
+    header.className = "div-header";
+
+    const titleWrap = document.createElement("div");
+    titleWrap.className = "div-title-wrap";
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "div-title";
+    titleEl.textContent = divData.name;
+
+    const remDivBtn = document.createElement("button");
+    remDivBtn.type = "button";
+    remDivBtn.className = "btn-rem-div";
+    remDivBtn.textContent = "Remove Division";
+    remDivBtn.addEventListener("click", () => {
+      const cur = getCurrentDivisions();
+      if (cur.length <= 1) {
+        alert("Keep at least one division.");
+        return;
+      }
+      if (!confirm(`Remove "${divData.name}" and its shifts for this week?`)) return;
+      archive.weeks[archive.currentWeekStart] = cur.filter((d) => d.id !== divData.id);
+      saveArchive();
+      renderAllDivisions();
+    });
+
+    titleWrap.append(titleEl, remDivBtn);
+
+    const stats = document.createElement("div");
+    stats.className = "stats";
+
+    const gapBox = document.createElement("div");
+    gapBox.className = "stat-box";
+    gapBox.innerHTML = `<div class="stat-label">Coverage Gaps</div><div class="stat-value" data-stat="gaps">0.0 h</div>`;
+
+    const shiftsBox = document.createElement("div");
+    shiftsBox.className = "stat-box";
+    shiftsBox.innerHTML = `<div class="stat-label">Scheduled Shifts</div><div class="stat-value" data-stat="shifts">0</div>`;
+
+    const hoursBox = document.createElement("div");
+    hoursBox.className = "stat-box";
+    hoursBox.innerHTML = `<div class="stat-label">Weekly Hours</div><div class="stat-value" data-stat="hours">0.0 h</div>`;
+
+    stats.append(gapBox, shiftsBox, hoursBox);
+    header.append(titleWrap, stats);
+
+    const form = document.createElement("form");
+    form.className = "controls";
+
+    const laneField = document.createElement("div");
+    laneField.className = "field";
+    laneField.innerHTML = `<label>Y-Axis Lane</label>`;
+    const laneSel = document.createElement("select");
+    laneField.appendChild(laneSel);
+
+    const dayField = document.createElement("div");
+    dayField.className = "field";
+    dayField.innerHTML = `<label>Start Day</label>`;
+    const daySel = document.createElement("select");
+    DAYS.forEach((d, idx) => {
+      const opt = document.createElement("option");
+      opt.value = idx;
+      opt.textContent = d;
+      daySel.appendChild(opt);
+    });
+    dayField.appendChild(daySel);
+
+    const startField = document.createElement("div");
+    startField.className = "field";
+    startField.innerHTML = `<label>Start Time</label>`;
+    const startSel = document.createElement("select");
+
+    const endField = document.createElement("div");
+    endField.className = "field";
+    endField.innerHTML = `<label>End Time</label>`;
+    const endSel = document.createElement("select");
+
+    TIMES.forEach((t, idx) => {
+      const o1 = document.createElement("option");
+      o1.value = idx;
+      o1.textContent = t;
+      startSel.appendChild(o1);
+
+      const o2 = document.createElement("option");
+      o2.value = idx;
+      o2.textContent = t;
+      endSel.appendChild(o2);
+    });
+    const oEnd24 = document.createElement("option");
+    oEnd24.value = 48;
+    oEnd24.textContent = "24:00";
+    endSel.appendChild(oEnd24);
+    startSel.value = 16;
+    endSel.value = 32;
+
+    startField.appendChild(startSel);
+    endField.appendChild(endSel);
+
+    const labelField = document.createElement("div");
+    labelField.className = "field";
+    labelField.innerHTML = `<label>Shift Label</label>`;
+    const labelInp = document.createElement("input");
+    labelInp.type = "text";
+    labelInp.value = "Shift";
+    labelInp.maxLength = 24;
+    labelField.appendChild(labelInp);
+
+    const personField = document.createElement("div");
+    personField.className = "field";
+    personField.innerHTML = `<label>Personnel</label>`;
+    const personInp = document.createElement("input");
+    personInp.type = "text";
+    personInp.placeholder = "e.g. A. Rivera";
+    personInp.maxLength = 28;
+    personField.appendChild(personInp);
+
+    const typeField = document.createElement("div");
+    typeField.className = "field";
+    typeField.innerHTML = `<label>Type</label>`;
+    const typeSel = document.createElement("select");
+    [
+      ["standard", "Standard (Cyan)"],
+      ["overnight", "Overnight (Pink)"],
+      ["coverage", "Extra / Coverage (Amber)"],
+      ["oncall", "On-Call (Violet)"]
+    ].forEach(([val, txt]) => {
+      const opt = document.createElement("option");
+      opt.value = val;
+      opt.textContent = txt;
+      typeSel.appendChild(opt);
+    });
+    typeField.appendChild(typeSel);
+
+    const addShiftBtn = document.createElement("button");
+    addShiftBtn.type = "submit";
+    addShiftBtn.className = "btn-add";
+    addShiftBtn.textContent = "+ Add Shift";
+
+    const newLaneField = document.createElement("div");
+    newLaneField.className = "field";
+    newLaneField.innerHTML = `<label>New Lane</label>`;
+    const newLaneInp = document.createElement("input");
+    newLaneInp.type = "text";
+    newLaneInp.placeholder = "e.g. Lane 4";
+    newLaneInp.maxLength = 20;
+    newLaneField.appendChild(newLaneInp);
+
+    const addLaneBtn = document.createElement("button");
+    addLaneBtn.type = "button";
+    addLaneBtn.className = "btn-lane";
+    addLaneBtn.textContent = "+ Add Lane";
+
+    const viewField = document.createElement("div");
+    viewField.className = "field";
+    viewField.innerHTML = `<label>View</label>`;
+    const viewGroup = document.createElement("div");
+    viewGroup.className = "view-group";
+    const viewBtns = {};
+    [
+      ["detail", "30m Scroll"],
+      ["fit", "Fit Week"],
+      ["list", "List Input"]
+    ].forEach(([mode, txt]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "view-btn";
+      b.textContent = txt;
+      b.addEventListener("click", () => {
+        divData.viewMode = mode;
+        saveArchive();
+        renderDivision(divData, block);
+      });
+      viewBtns[mode] = b;
+      viewGroup.appendChild(b);
+    });
+    viewField.appendChild(viewGroup);
+
+    const gapBtn = document.createElement("button");
+    gapBtn.type = "button";
+    gapBtn.className = "btn-gap";
+    gapBtn.addEventListener("click", () => {
+      divData.showGaps = !divData.showGaps;
+      saveArchive();
+      renderDivision(divData, block);
+    });
+
+    const clearBtn = document.createElement("button");
+    clearBtn.type = "button";
+    clearBtn.className = "btn-clear";
+    clearBtn.textContent = "Clear Shifts";
+    clearBtn.addEventListener("click", () => {
+      if (!divData.shifts.length) return;
+      if (confirm(`Clear all shifts in "${divData.name}" for this week?`)) {
+        divData.shifts = [];
+        saveArchive();
+        renderDivision(divData, block);
+      }
+    });
+
+    addLaneBtn.addEventListener("click", () => {
+      const name = newLaneInp.value.trim() || `Lane ${divData.lanes.length + 1}`;
+      const newLane = { id: `${divData.id}-lane-${crypto.randomUUID().slice(0, 6)}`, name };
+      divData.lanes.push(newLane);
+      newLaneInp.value = "";
+      saveArchive();
+      renderDivision(divData, block, newLane.id);
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (!divData.lanes.length) return;
+      divData.shifts.push({
+        id: crypto.randomUUID(),
+        laneId: laneSel.value,
+        day: Number(daySel.value),
+        start: Number(startSel.value),
+        end: Number(endSel.value),
+        label: labelInp.value.trim() || "Shift",
+        personnel: personInp.value.trim(),
+        type: typeSel.value
+      });
+      saveArchive();
+      renderDivision(divData, block);
+    });
+
+    form.append(
+      laneField, dayField, startField, endField,
+      labelField, personField, typeField, addShiftBtn,
+      newLaneField, addLaneBtn, viewField, gapBtn, clearBtn
+    );
+
+    const boardWrap = document.createElement("div");
+    boardWrap.className = "board-wrap";
+
+    const canvas = document.createElement("div");
+    canvas.className = "timeline-canvas";
+
+    const axisHeader = document.createElement("div");
+    axisHeader.className = "axis-header";
+
+    const dayRow = document.createElement("div");
+    dayRow.className = "day-row";
+    dayRow.innerHTML = `<div class="corner-cell">SWIM LANE / Y</div>`;
+
+    const timeRow = document.createElement("div");
+    timeRow.className = "time-row";
+    timeRow.innerHTML = `<div class="time-corner">SAT → FRI • 30M</div>`;
+
+    const dayBanners = [];
+    DAYS.forEach((d) => {
+      const b = document.createElement("div");
+      b.className = "day-banner";
+      b.textContent = d;
+      dayRow.appendChild(b);
+      dayBanners.push(b);
+    });
+
+    const timeTicks = [];
+    for (let globalSlot = 0; globalSlot < TOTAL_SLOTS; globalSlot++) {
+      const daySlot = globalSlot % SLOTS_PER_DAY;
+      const tick = document.createElement("div");
+      tick.className = "time-tick";
+      tick.dataset.slot = globalSlot;
+      if (daySlot === 0) tick.classList.add("day-start", "hour");
+      else if (daySlot % 2 === 0) tick.classList.add("hour");
+      timeRow.appendChild(tick);
+      timeTicks.push(tick);
+    }
+
+    const gapStrip = document.createElement("div");
+    gapStrip.className = "gap-strip-row";
+    gapStrip.innerHTML = `<div class="gap-corner">DIV GAPS</div>`;
+    const gapTrack = document.createElement("div");
+    gapTrack.className = "gap-track";
+    gapStrip.appendChild(gapTrack);
+
+    axisHeader.append(dayRow, timeRow, gapStrip);
+
+    const lanesContainer = document.createElement("div");
+    canvas.append(axisHeader, lanesContainer);
+    boardWrap.appendChild(canvas);
+
+    const matrixPanel = document.createElement("div");
+    matrixPanel.className = "matrix-panel";
+
+    const matrixNote = document.createElement("div");
+    matrixNote.className = "matrix-note";
+    const errEl = document.createElement("span");
+    errEl.className = "matrix-error";
+    matrixNote.innerHTML = `<span>Type start/end times (30m steps, e.g. <code>22:00</code> → <code>06:00</code>) in any Lane × Day cell.</span>`;
+    matrixNote.appendChild(errEl);
+
+    const matrixWrap = document.createElement("div");
+    matrixWrap.className = "matrix-wrap";
+    const gridTable = document.createElement("table");
+    gridTable.className = "matrix-grid";
+
+    const mThead = document.createElement("thead");
+    const mHeadTr = document.createElement("tr");
+    mHeadTr.innerHTML = `<th class="lane-col-head">SWIM LANE / Y</th>`;
+    DAYS.forEach((d) => {
+      const th = document.createElement("th");
+      th.textContent = d;
+      mHeadTr.appendChild(th);
+    });
+    mThead.appendChild(mHeadTr);
+
+    const mTbody = document.createElement("tbody");
+    gridTable.append(mThead, mTbody);
+    matrixWrap.appendChild(gridTable);
+    matrixPanel.append(matrixNote, matrixWrap);
+
+    block.append(header, form, boardWrap, matrixPanel);
+
+    block._refs = {
+      laneSel, labelInp, personInp, typeSel,
+      viewBtns, gapBtn, gapBox,
+      boardWrap, dayBanners, timeTicks, gapTrack, lanesContainer,
+      mTbody, errEl
+    };
+
+    renderDivision(divData, block);
+    return block;
+  }
+
+  function renderDivision(divData, block, selectedLaneId) {
+    const r = block._refs;
+    const isFit = divData.viewMode === "fit";
+    const isList = divData.viewMode === "list";
+
+    block.classList.toggle("fit-mode", isFit);
+    block.classList.toggle("list-mode", isList);
+
+    Object.entries(r.viewBtns).forEach(([mode, btn]) => {
+      btn.classList.toggle("active", divData.viewMode === mode);
+    });
+
+    r.gapBtn.textContent = divData.showGaps ? "Gap Cues: ON" : "Gap Cues: OFF";
+    r.gapBtn.classList.toggle("off", !divData.showGaps);
+
+    let slotWidth = DETAIL_SLOT_WIDTH;
+    if (isFit) {
+      const laneColWidth = window.innerWidth <= 640 ? 96 : 118;
+      const available = Math.max((r.boardWrap.clientWidth || 1200) - laneColWidth - 4, 240);
+      slotWidth = available / TOTAL_SLOTS;
+    }
+    block.style.setProperty("--slot-w", `${slotWidth}px`);
+
+    r.dayBanners.forEach((el, idx) => {
+      el.textContent = isFit ? DAYS[idx].slice(0, 3) : DAYS[idx];
+    });
+
+    r.timeTicks.forEach((tick) => {
+      const globalSlot = Number(tick.dataset.slot);
+      const daySlot = globalSlot % SLOTS_PER_DAY;
+      if (isFit) {
+        if (daySlot === 0) tick.textContent = "0";
+        else if (daySlot % 12 === 0) tick.textContent = String(Math.floor(daySlot / 2));
+        else tick.textContent = "";
+      } else {
+        if (daySlot === 0) tick.textContent = "00";
+        else if (daySlot % 2 === 0) tick.textContent = TIMES[daySlot].slice(0, 2);
+        else tick.textContent = ":30";
+      }
+    });
+
+    const prevLane = selectedLaneId || r.laneSel.value;
+    r.laneSel.innerHTML = "";
+    divData.lanes.forEach((l) => {
+      const opt = document.createElement("option");
+      opt.value = l.id;
+      opt.textContent = l.name;
+      r.laneSel.appendChild(opt);
+    });
+    if (prevLane && divData.lanes.some((l) => l.id === prevLane)) {
+      r.laneSel.value = prevLane;
+    } else if (divData.lanes.length) {
+      r.laneSel.value = divData.lanes[0].id;
+    }
+
+    const validLaneIds = new Set(divData.lanes.map((l) => l.id));
+    const activeShifts = divData.shifts.filter((s) => validLaneIds.has(s.laneId));
+    const { covered, gaps, totalGapSlots } = computeDivisionGaps(activeShifts);
+
+    let totalSlots = 0;
+    activeShifts.forEach((s) => {
+      totalSlots += getShiftDetails(s).duration;
+    });
+
+    const gapHours = (totalGapSlots * 0.5).toFixed(1);
+    block.querySelector('[data-stat="gaps"]').textContent = `${gapHours} h`;
+    block.querySelector('[data-stat="shifts"]').textContent = activeShifts.length;
+    block.querySelector('[data-stat="hours"]').textContent = `${(totalSlots * 0.5).toFixed(1)} h`;
+
+    r.gapBox.classList.toggle("alert", totalGapSlots > 0);
+    r.gapBox.classList.toggle("ok", totalGapSlots === 0);
+
+    r.lanesContainer.innerHTML = "";
+    r.gapTrack.innerHTML = "";
+
+    r.timeTicks.forEach((tick) => {
+      const slot = Number(tick.dataset.slot);
+      tick.classList.toggle("gap-tick", divData.showGaps && covered[slot] === 0);
+    });
+
+    if (divData.showGaps) {
+      gaps.forEach((g) => {
+        const hrs = (g.slots * 0.5).toFixed(1);
+        const label = `${formatGlobalSlot(g.start)} → ${formatGlobalSlot(g.end)} (${hrs}h gap)`;
+        const band = document.createElement("div");
+        band.className = "gap-band";
+        band.style.left = `${g.start * slotWidth}px`;
+        band.style.width = `${g.slots * slotWidth}px`;
+        band.title = `Uncovered window: ${label}`;
+        band.textContent = isFit ? `${hrs}h` : label;
+        r.gapTrack.appendChild(band);
+      });
+    }
+
+    divData.lanes.forEach((lane) => {
+      const laneShifts = activeShifts.filter((s) => s.laneId === lane.id);
+      const laneSlots = laneShifts.reduce((acc, s) => acc + getShiftDetails(s).duration, 0);
+
+      const row = document.createElement("div");
+      row.className = "lane-row";
+
+      const labelCell = document.createElement("div");
+      labelCell.className = "lane-label";
+
+      const top = document.createElement("div");
+      top.className = "lane-top";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "lane-name";
+      nameEl.textContent = lane.name;
+
+      const remBtn = document.createElement("button");
+      remBtn.type = "button";
+      remBtn.className = "lane-remove";
+      remBtn.title = "Remove lane";
+      remBtn.textContent = "×";
+      remBtn.addEventListener("click", () => {
+        if (divData.lanes.length <= 1) {
+          alert("Keep at least one swim lane.");
+          return;
+        }
+        divData.lanes = divData.lanes.filter((l) => l.id !== lane.id);
+        divData.shifts = divData.shifts.filter((s) => s.laneId !== lane.id);
+        saveArchive();
+        renderDivision(divData, block);
+      });
+
+      const subEl = document.createElement("div");
+      subEl.className = "lane-sub";
+      subEl.textContent = `${laneShifts.length} shift(s) • ${(laneSlots * 0.5).toFixed(1)}h`;
+
+      top.append(nameEl, remBtn);
+      labelCell.append(top, subEl);
+
+      const track = document.createElement("div");
+      track.className = "lane-track";
+
+      if (divData.showGaps) {
+        gaps.forEach((g) => {
+          const ov = document.createElement("div");
+          ov.className = "lane-gap-overlay";
+          ov.style.left = `${g.start * slotWidth}px`;
+          ov.style.width = `${g.slots * slotWidth}px`;
+          track.appendChild(ov);
+        });
+      }
+
+      laneShifts.forEach((s) => {
+        const { rangeText, compactTime, segments } = getShiftDetails(s);
+        segments.forEach((seg, idx) => {
+          const segLen = seg.end - seg.start;
+          const tag = idx > 0 ? `${rangeText} (cont.)` : rangeText;
+          const bar = document.createElement("div");
+          bar.className = `shift-bar type-${s.type}`;
+          bar.style.left = `${seg.start * slotWidth + 0.5}px`;
+          bar.style.width = `${Math.max(segLen * slotWidth - 1, 2)}px`;
+          const pSuffix = s.personnel ? ` • ${s.personnel}` : "";
+          bar.title = `${s.label}${pSuffix} • ${tag} — Click to delete`;
+
+          const info = document.createElement("div");
+          info.className = "shift-info";
+
+          const tEl = document.createElement("div");
+          tEl.className = "shift-title";
+          tEl.textContent = s.personnel ? `${s.label} (${s.personnel})` : s.label;
+
+          const mEl = document.createElement("div");
+          mEl.className = "shift-meta";
+          mEl.textContent = isFit ? `${compactTime}${idx > 0 ? " ↪" : ""}` : tag;
+
+          const del = document.createElement("div");
+          del.className = "shift-del";
+          del.textContent = "×";
+          del.addEventListener("click", (e) => {
+            e.stopPropagation();
+            divData.shifts = divData.shifts.filter((x) => x.id !== s.id);
+            saveArchive();
+            renderDivision(divData, block);
+          });
+
+          bar.addEventListener("click", () => {
+            divData.shifts = divData.shifts.filter((x) => x.id !== s.id);
+            saveArchive();
+            renderDivision(divData, block);
+          });
+
+          info.append(tEl, mEl);
+          bar.append(info, del);
+          track.appendChild(bar);
+        });
+      });
+
+      row.append(labelCell, track);
+      r.lanesContainer.appendChild(row);
+    });
+
+    r.mTbody.innerHTML = "";
+    r.errEl.textContent = "";
+
+    divData.lanes.forEach((lane) => {
+      const tr = document.createElement("tr");
+      const laneTd = document.createElement("td");
+      laneTd.className = "lane-col-cell";
+
+      const laneShifts = activeShifts.filter((s) => s.laneId === lane.id);
+      const laneHours = (laneShifts.reduce((acc, s) => acc + getShiftDetails(s).duration, 0) * 0.5).toFixed(1);
+
+      laneTd.innerHTML = `<div class="lane-name">${lane.name}</div><div class="lane-sub">${laneShifts.length} shift(s) • ${laneHours}h</div>`;
+      tr.appendChild(laneTd);
+
+      DAYS.forEach((_, dayIdx) => {
+        const td = document.createElement("td");
+        td.className = "day-cell";
+
+        const cellShifts = laneShifts.filter((s) => s.day === dayIdx);
+        const listDiv = document.createElement("div");
+        listDiv.className = "cell-shift-list";
+
+        cellShifts.forEach((s) => {
+          const det = getShiftDetails(s);
+          const chip = document.createElement("div");
+          chip.className = `cell-shift-chip type-${s.type}`;
+
+          const textWrap = document.createElement("div");
+          textWrap.className = "chip-text";
+          textWrap.innerHTML = `<div class="chip-time">${slotToTimeStr(s.start)}–${slotToTimeStr(s.end)} (${det.hoursStr})</div><div class="chip-sub">${s.personnel ? `${s.label} • ${s.personnel}` : s.label}</div>`;
+
+          const xBtn = document.createElement("button");
+          xBtn.type = "button";
+          xBtn.className = "chip-x";
+          xBtn.textContent = "×";
+          xBtn.addEventListener("click", () => {
+            divData.shifts = divData.shifts.filter((x) => x.id !== s.id);
+            saveArchive();
+            renderDivision(divData, block);
+          });
+
+          chip.append(textWrap, xBtn);
+          listDiv.appendChild(chip);
+        });
+
+        const form = document.createElement("form");
+        form.className = "cell-entry-form";
+
+        const pair = document.createElement("div");
+        pair.className = "time-pair";
+
+        const sInp = document.createElement("input");
+        sInp.type = "text";
+        sInp.className = "cell-input";
+        sInp.placeholder = "08:00";
+
+        const eInp = document.createElement("input");
+        eInp.type = "text";
+        eInp.className = "cell-input";
+        eInp.placeholder = "16:00";
+
+        pair.append(sInp, eInp);
+
+        const mInp = document.createElement("input");
+        mInp.type = "text";
+        mInp.className = "cell-input";
+        mInp.placeholder = "Label / Person";
+
+        const setBtn = document.createElement("button");
+        setBtn.type = "submit";
+        setBtn.className = "cell-add-btn";
+        setBtn.textContent = "+ Set";
+
+        form.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const sSlot = parseTimeToSlot(sInp.value, false);
+          const eSlot = parseTimeToSlot(eInp.value, true);
+          if (sSlot === null || eSlot === null) {
+            r.errEl.textContent = `Invalid time in ${lane.name} (${DAYS[dayIdx]}). Use HH:MM in 30-min steps (e.g. 08:00, 16:30, 24:00 end).`;
+            return;
+          }
+
+          let label = r.labelInp.value.trim() || "Shift";
+          let personnel = r.personInp.value.trim();
+          const extra = mInp.value.trim();
+          if (extra) {
+            if (extra.includes("/")) {
+              const [lPart, pPart] = extra.split("/");
+              label = lPart.trim() || label;
+              personnel = (pPart || "").trim();
+            } else {
+              label = extra;
+            }
+          }
+
+          divData.shifts.push({
+            id: crypto.randomUUID(),
+            laneId: lane.id,
+            day: dayIdx,
+            start: sSlot,
+            end: eSlot,
+            label,
+            personnel,
+            type: r.typeSel.value
+          });
+          saveArchive();
+          renderDivision(divData, block);
+        });
+
+        form.append(pair, mInp, setBtn);
+        td.append(listDiv, form);
+        tr.appendChild(td);
+      });
+
+      r.mTbody.appendChild(tr);
+    });
+  }
+
+  function renderAllDivisions() {
+    updateWeekHeader();
+    const container = document.getElementById("divisionsContainer");
+    container.innerHTML = "";
+    const curDivs = getCurrentDivisions();
+    curDivs.forEach((divData) => {
+      container.appendChild(buildDivisionElement(divData));
+    });
+  }
+
+  document.getElementById("prevWeekBtn").addEventListener("click", () => {
+    archive.currentWeekStart = addDaysIso(archive.currentWeekStart, -7);
+    saveArchive();
+    renderAllDivisions();
+  });
+
+  document.getElementById("nextWeekBtn").addEventListener("click", () => {
+    archive.currentWeekStart = addDaysIso(archive.currentWeekStart, 7);
+    saveArchive();
+    renderAllDivisions();
+  });
+
+  document.getElementById("weekPicker").addEventListener("change", (e) => {
+    if (!e.target.value) return;
+    archive.currentWeekStart = toIsoDate(getSaturdayOfWeek(parseIsoDate(e.target.value)));
+    saveArchive();
+    renderAllDivisions();
+  });
+
+  document.getElementById("copyPrevWeekBtn").addEventListener("click", () => {
+    const prevSat = addDaysIso(archive.currentWeekStart, -7);
+    const prevDivs = archive.weeks[prevSat];
+    if (!prevDivs || !prevDivs.length) {
+      alert(`No saved schedule found for the previous week starting ${prevSat}.`);
+      return;
+    }
+    const cur = getCurrentDivisions();
+    const hasExistingShifts = cur.some((d) => d.shifts.length > 0);
+    if (hasExistingShifts && !confirm(`Overwrite current week (${archive.currentWeekStart}) with a copy from ${prevSat}?`)) {
+      return;
+    }
+    const cloned = structuredClone(prevDivs).map((d) => ({
+      ...d,
+      shifts: (d.shifts || []).map((s) => ({ ...s, id: crypto.randomUUID() }))
+    }));
+    archive.weeks[archive.currentWeekStart] = cloned;
+    saveArchive();
+    renderAllDivisions();
+  });
+
+  document.getElementById("addDivisionBtn").addEventListener("click", () => {
+    const inp = document.getElementById("newDivisionName");
+    const cur = getCurrentDivisions();
+    const custom = inp.value.trim();
+    const name = custom || `Division ${cur.length + 1}`;
+    const id = `div-${crypto.randomUUID().slice(0, 8)}`;
+    cur.push(makeDefaultDivision(id, name, false));
+    inp.value = "";
+    saveArchive();
+    renderAllDivisions();
+  });
+
+  document.getElementById("exportJsonBtn").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify(archive, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `cyber-shift-archive-${archive.currentWeekStart}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  const importInput = document.getElementById("importJsonInput");
+  document.getElementById("importJsonBtn").addEventListener("click", () => importInput.click());
+  importInput.addEventListener("change", async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text);
+      if (!parsed || typeof parsed.weeks !== "object" || !parsed.weeks) {
+        alert("Invalid schedule archive JSON.");
+        return;
+      }
+      archive = {
+        currentWeekStart: parsed.currentWeekStart || Object.keys(parsed.weeks)[0] || currentSatIso,
+        weeks: parsed.weeks
+      };
+      saveArchive();
+      renderAllDivisions();
+    } catch (_) {
+      alert("Could not parse JSON file.");
+    } finally {
+      importInput.value = "";
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    const cur = getCurrentDivisions();
+    cur.forEach((divData) => {
+      if (divData.viewMode === "fit") {
+        const block = document.querySelector(`.division-block[data-div-id="${divData.id}"]`);
+        if (block) renderDivision(divData, block);
+      }
+    });
+  });
+
+  renderAllDivisions();
+</script>
+</body>
+</html>
